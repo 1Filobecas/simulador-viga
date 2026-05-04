@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Resultados: Confesión Genuina</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+        }
+
+        .mirror-core {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 1;
+            background: #1e293b;
+            border: 10px solid #334155;
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), inset 0 0 60px rgba(0,0,0,0.5);
+            overflow: hidden;
+            transition: border-color 0.5s;
+        }
+
+        #viga-dynamic {
+            position: absolute;
+            height: 40px;
+            width: 130%;
+            left: 50%;
+            top: 50%;
+            transform-origin: center;
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle-card {
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #334155;
+        }
+
+        .toggle-card.active {
+            border-color: #10b981;
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+
+        .toggle-card:hover:not(.active) {
+            border-color: #64748b;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- VISUALIZADOR DE RESULTADOS (IZQUIERDA) -->
+        <div class="lg:col-span-5 flex flex-col items-center space-y-6">
+            <div class="text-center">
+                <h1 class="text-2xl font-bold text-blue-400">LABORATORIO DE RECONCILIACIÓN</h1>
+                <p class="text-slate-500 text-sm">Analiza tu corazón antes de hablar</p>
+            </div>
+
+            <div id="mirrorFrame" class="mirror-core rounded-3xl flex items-center justify-center">
+                <!-- Personaje -->
+                <div id="character" class="text-[140px] transition-all duration-500">
+                    🤨
+                </div>
+
+                <!-- La Viga -->
+                <div id="viga-dynamic" class="bg-amber-900 shadow-2xl border-2 border-amber-950 text-amber-200/40">
+                    OBSTRUCCIÓN ESPIRITUAL
+                </div>
+            </div>
+
+            <!-- Panel de Datos -->
+            <div class="w-full grid grid-cols-2 gap-4">
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center">
+                    <p class="text-[10px] text-slate-500 uppercase">Sinceridad</p>
+                    <p id="statSincerity" class="text-xl font-bold text-slate-300">BAJA</p>
+                </div>
+                <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center">
+                    <p class="text-[10px] text-slate-500 uppercase">Paz Alcanzada</p>
+                    <p id="statPeace" class="text-xl font-bold text-slate-300">0%</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIGURADOR Y RECOMENDACIONES (DERECHA) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Grid de Toggles -->
+            <div class="bg-slate-900/40 rounded-3xl p-6 border border-slate-800">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-lg font-bold flex items-center gap-2">
+                        <span class="text-blue-500">⚙️</span> Configurar Confesión
+                    </h2>
+                    <button onclick="resetSimulation()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1 rounded text-slate-400">Reiniciar</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3" id="togglesContainer">
+                    <!-- Se generarán por JS -->
+                </div>
+
+                <button id="runBtn" onclick="evaluateSimulation()" class="w-full mt-6 py-4 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                    <span>⚡ PROCESAR SIMULACIÓN</span>
+                </button>
+            </div>
+
+            <!-- CUADRO DE RECOMENDACIONES DINÁMICAS -->
+            <div id="recommendationBox" class="bg-slate-900 p-6 rounded-3xl border border-slate-700 shadow-xl">
+                <div class="flex items-center gap-3 mb-3">
+                    <div id="recIcon" class="p-2 bg-slate-800 rounded-lg text-xl">💡</div>
+                    <div>
+                        <h3 class="font-bold text-slate-100">Recomendaciones del Pastor/Guía</h3>
+                        <p id="diagHeader" class="text-[10px] text-blue-500 font-bold uppercase">Esperando acción...</p>
+                    </div>
+                </div>
+                
+                <div id="diagnostics" class="text-sm text-slate-300 mb-4 pb-4 border-b border-slate-800">
+                    Selecciona los elementos que incluirás en tu conversación y presiona procesar.
+                </div>
+
+                <div id="actionAdvice" class="bg-blue-500/10 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                    <p class="text-xs font-bold text-blue-400 uppercase mb-1">Qué hacer ahora:</p>
+                    <p id="adviceText" class="text-sm text-blue-100">Comienza identificando tu 1% de responsabilidad.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const elements = [
+            { id: 0, text: "Dirigirse a todos los afectados", critical: false },
+            { id: 1, text: "Evitar el 'Pero' o excusas", critical: true }, 
+            { id: 2, text: "Admitir pecado específico", critical: false },
+            { id: 3, text: "Reconocer el daño (Tristeza)", critical: false },
+            { id: 4, text: "Aceptar consecuencias", critical: false },
+            { id: 5, text: "Cambiar comportamiento", critical: false },
+            { id: 6, text: "Pedir perdón directamente", critical: true }
+        ];
+
+        let selected = new Set();
+        const container = document.getElementById('togglesContainer');
+
+        elements.forEach(item => {
+            const div = document.createElement('div');
+            div.className = `toggle-card p-3 rounded-xl flex items-start gap-3 bg-slate-900/50`;
+            div.id = `card-${item.id}`;
+            div.onclick = () => toggleItem(item.id);
+            div.innerHTML = `
+                <div class="w-5 h-5 rounded border border-slate-600 flex-shrink-0 flex items-center justify-center check-box">
+                    <div class="w-3 h-3 bg-emerald-500 rounded-sm opacity-0 transition-opacity"></div>
+                </div>
+                <span class="text-xs leading-tight">${item.text} ${item.critical ? '<span class="text-[8px] text-amber-500 font-bold">(CRÍTICO)</span>' : ''}</span>
+            `;
+            container.appendChild(div);
+        });
+
+        function toggleItem(id) {
+            const card = document.getElementById(`card-${id}`);
+            const check = card.querySelector('.check-box div');
+            if (selected.has(id)) {
+                selected.delete(id);
+                card.classList.remove('active');
+                check.classList.add('opacity-0');
+            } else {
+                selected.add(id);
+                card.classList.add('active');
+                check.classList.remove('opacity-0');
+            }
+        }
+
+        function evaluateSimulation() {
+            const viga = document.getElementById('viga-dynamic');
+            const character = document.getElementById('character');
+            const diag = document.getElementById('diagnostics');
+            const header = document.getElementById('diagHeader');
+            const advice = document.getElementById('adviceText');
+            const icon = document.getElementById('recIcon');
+            const frame = document.getElementById('mirrorFrame');
+            const statSinc = document.getElementById('statSincerity');
+            const statPeace = document.getElementById('statPeace');
+
+            const count = selected.size;
+            const hasNoBut = selected.has(1);
+            const hasForgiveness = selected.has(6);
+
+            // --- Reset Estilos ---
+            frame.style.borderColor = "#334155";
+            icon.innerText = "💡";
+
+            // --- Lógica de Visualización ---
+            let scale = 1 - (count * 0.12);
+            let opacity = 1 - (count * 0.12);
+            let rotation = -5 + (count * 2);
+            let color = "#78350f";
+
+            if (!hasNoBut && count > 0) {
+                color = "#991b1b";
+                scale = Math.max(scale, 0.4);
+                opacity = 1;
+                rotation = 0;
+                statSinc.innerText = "NULA";
+                statSinc.className = "text-xl font-bold text-red-500";
+                frame.style.borderColor = "#991b1b";
+                header.innerText = "ALERTA DE HIPOCRESÍA";
+                diag.innerHTML = "El uso del 'pero' anula tu confesión. Estás minimizando tu pecado y culpando al otro.";
+                advice.innerText = "Vuelve al espejo. Elimina todas las excusas de tu lenguaje. Reconoce tu error sin mencionar el del otro.";
+                icon.innerText = "⚠️";
+                character.innerText = "😒";
+            } else {
+                statSinc.innerText = count > 4 ? "ALTA" : (count > 0 ? "MEDIA" : "BAJA");
+                statSinc.className = `text-xl font-bold ${count > 4 ? 'text-emerald-500' : 'text-slate-300'}`;
+                
+                if (count === 0) {
+                    header.innerText = "ESTADO: INACTIVO";
+                    diag.innerText = "Aún no has iniciado el proceso de autoexamen.";
+                    advice.innerText = "Identifica qué hiciste mal tú antes de hablar con tu hermano.";
+                    character.innerText = "🤨";
+                } else if (count === 7) {
+                    header.innerText = "ESTADO: EXCELENTE";
+                    diag.innerText = "Has cubierto todos los elementos de una confesión bíblica genuina.";
+                    advice.innerText = "¡Procede! Ve ahora mismo a buscar a tu hermano. Dios se glorificará en tu humildad.";
+                    icon.innerText = "✅";
+                    character.innerText = "😊";
+                    frame.style.borderColor = "#10b981";
+                } else {
+                    header.innerText = "ESTADO: EN PROCESO";
+                    diag.innerText = `Has seleccionado ${count} de 7 elementos. La visión mejora pero hay residuos.`;
+                    character.innerText = count < 4 ? "😐" : "🙂";
+                    
+                    if (!hasForgiveness) {
+                        advice.innerText = "No olvides el paso 7. Debes pedir perdón formalmente para que la otra persona tenga la oportunidad de liberar la deuda.";
+                    } else {
+                        advice.innerText = "Te faltan detalles específicos. Cuanto más específico seas (Paso 3) y más reconozcas el daño (Paso 4), más real será la restauración.";
+                    }
+                }
+            }
+
+            viga.style.transform = `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`;
+            viga.style.opacity = opacity;
+            viga.style.backgroundColor = color;
+            statPeace.innerText = `${Math.round((count/7)*100)}%`;
+        }
+
+        function resetSimulation() {
+            selected.clear();
+            document.querySelectorAll('.toggle-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.check-box div').forEach(d => d.classList.add('opacity-0'));
+            evaluateSimulation();
+        }
+
+        evaluateSimulation();
+    </script>
+</body>
+</html>
